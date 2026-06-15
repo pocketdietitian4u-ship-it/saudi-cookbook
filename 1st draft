@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saudi Family Healthy Recipe Book | كتاب الطبخ السعودي الصحي للعائلة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a5f3c;
+            --primary-light: #2d8a5e;
+            --secondary: #c9a227;
+            --accent: #d4a574;
+            --bg: #faf8f5;
+            --card: #ffffff;
+            --text: #2c2c2c;
+            --text-light: #666;
+            --border: #e8e4df;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-hover: 0 8px 30px rgba(0,0,0,0.12);
+            --arabic-font: 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+        .arabic { font-family: var(--arabic-font); direction: rtl; text-align: right; }
+        .bilingual { display: flex; flex-direction: column; gap: 0.25rem; }
+        .bilingual .arabic { font-size: 0.95em; color: var(--text-light); }
+
+        .lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            background: var(--card);
+            border: 2px solid var(--primary);
+            border-radius: 30px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--primary);
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .lang-toggle:hover { background: var(--primary); color: white; }
+
+        body[dir="rtl"] .lang-toggle { right: auto; left: 20px; }
+        body[dir="rtl"] .nav { flex-direction: row-reverse; }
+        body[dir="rtl"] .recipe-grid { direction: rtl; }
+        body[dir="rtl"] .modal-body { direction: rtl; }
+        body[dir="rtl"] .nutrition-grid { direction: rtl; }
+        body[dir="rtl"] .day-content { direction: rtl; }
+        body[dir="rtl"] .pantry-grid { direction: rtl; }
+        body[dir="rtl"] .filter-container { direction: rtl; }
+        body[dir="rtl"] .search-container { direction: rtl; }
+        body[dir="rtl"] .search-input { padding: 1rem 3rem 1rem 1rem; }
+        body[dir="rtl"] .search-icon { left: auto; right: 1rem; }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 3rem 1rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.3;
+        }
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+        .header .arabic-title {
+            font-family: var(--arabic-font);
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.95;
+        }
+        .header .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .header .badge {
+            display: inline-block;
+            background: var(--secondary);
+            color: #2c2c2c;
+            padding: 0.4rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+
+        .nav-container {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .nav::-webkit-scrollbar { display: none; }
+        .nav-btn {
+            padding: 1rem 1.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-light);
+            white-space: nowrap;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+        .nav-btn:hover { color: var(--primary); background: rgba(26, 95, 60, 0.05); }
+        .nav-btn.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+        .nav-btn .arabic { font-size: 0.75rem; opacity: 0.8; }
+
+        .main { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
+        .section { display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .section-title .arabic { font-family: var(--arabic-font); font-size: 1.4rem; }
+
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+        .recipe-card {
+            background: var(--card);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid var(--border);
+        }
+        .recipe-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-hover);
+        }
+        .recipe-image {
+            height: 220px;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .recipe-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .recipe-card:hover .recipe-image img {
+            transform: scale(1.05);
+        }
+        .recipe-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255,255,255,0.95);
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--primary);
+            backdrop-filter: blur(4px);
+        }
+        .recipe-content { padding: 1.25rem; }
+        .recipe-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.15rem;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+        }
+        .recipe-title .arabic {
+            font-family: var(--arabic-font);
+            font-size: 1rem;
+            color: var(--text-light);
+            display: block;
+            margin-top: 0.25rem;
+        }
+        .recipe-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+        .nutrition-preview {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .nutrition-tag {
+            background: #f0f7f4;
+            color: var(--primary);
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            backdrop-filter: blur(6px);
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--card);
+            border-radius: 20px;
+            max-width: 750px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlide 0.3s ease;
+        }
+        @keyframes modalSlide { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 2rem;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+        .modal-close:hover { background: rgba(255,255,255,0.3); }
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            margin-bottom: 0.25rem;
+        }
+        .modal-title .arabic {
+            font-family: var(--arabic-font);
+            font-size: 1.3rem;
+            opacity: 0.9;
+            display: block;
+            margin-top: 0.25rem;
+        }
+        .modal-subtitle { opacity: 0.9; font-size: 0.9rem; }
+        .modal-body { padding: 2rem; }
+        .modal-image {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+        }
+        .nutrition-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .nutrition-card {
+            background: #f0f7f4;
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: border-color 0.3s;
+        }
+        .nutrition-card:hover { border-color: var(--primary-light); }
+        .nutrition-value { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+        .nutrition-label { font-size: 0.8rem; color: var(--text-light); margin-top: 0.25rem; }
+        .detail-section { margin-bottom: 1.5rem; }
+        .detail-section h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .detail-section h3 .arabic {
+            font-family: var(--arabic-font);
+            font-size: 1rem;
+            margin-right: 0.5rem;
+        }
+        .ingredients-list { list-style: none; }
+        .ingredients-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .ingredients-list li::before {
+            content: '•';
+            color: var(--secondary);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .instructions-list {
+            counter-reset: step;
+            list-style: none;
+        }
+        .instructions-list li {
+            padding: 0.75rem 0 0.75rem 2.5rem;
+            position: relative;
+            border-bottom: 1px solid var(--border);
+        }
+        .instructions-list li::before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 0.75rem;
+            width: 28px;
+            height: 28px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .tips-box {
+            background: linear-gradient(135deg, #fff9e6 0%, #fff5d6 100%);
+            border-left: 4px solid var(--secondary);
+            padding: 1rem 1.25rem;
+            border-radius: 0 12px 12px 0;
+            margin-top: 1rem;
+        }
+        .tips-box h4 { color: #8a6d1f; margin-bottom: 0.5rem; font-size: 0.95rem; }
+        .tips-box h4 .arabic { font-family: var(--arabic-font); font-size: 0.9rem; }
+        .tips-box p { color: #6b5b2e; font-size: 0.9rem; }
+        .tips-box p .arabic { font-family: var(--arabic-font); display: block; margin-top: 0.5rem; font-size: 0.85rem; }
+
+        .meal-plan-container {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+        .day-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        .day-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .day-content {
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .meal-slot {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        .meal-slot:hover { border-color: var(--primary-light); background: #f0f7f4; }
+        .meal-slot h4 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+        .meal-slot .meal-name { font-weight: 600; color: var(--text); font-size: 0.95rem; }
+        .meal-slot .meal-name .arabic { font-family: var(--arabic-font); font-size: 0.85rem; color: var(--text-light); display: block; }
+        .meal-slot .meal-cal { font-size: 0.8rem; color: var(--primary); margin-top: 0.25rem; font-weight: 500; }
+
+        .pantry-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .pantry-category {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        .pantry-category h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.2rem;
+        }
+        .pantry-category h3 .arabic { font-family: var(--arabic-font); font-size: 1rem; }
+        .checklist { list-style: none; }
+        .checklist li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .checklist li:hover { background: #f8f9fa; margin: 0 -1rem; padding-left: 1rem; padding-right: 1rem; }
+        .checklist li:last-child { border-bottom: none; }
+        .checklist li.checked { opacity: 0.6; }
+        .checklist li.checked .check-text { text-decoration: line-through; }
+        .checkbox {
+            width: 22px; height: 22px;
+            border: 2px solid var(--primary);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .checklist li.checked .checkbox { background: var(--primary); }
+        .checkbox svg {
+            width: 14px; height: 14px;
+            color: white;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .checklist li.checked .checkbox svg { opacity: 1; }
+
+        .calculator-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            max-width: 600px;
+            margin: 0 auto;
+            border: 1px solid var(--border);
+        }
+        .formula-box {
+            background: linear-gradient(135deg, #f0f7f4 0%, #e8f5e9 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            border: 2px solid var(--primary-light);
+        }
+        .formula { font-family: 'Courier New', monospace; font-size: 1.1rem; color: var(--primary); font-weight: 600; }
+        .formula .arabic { font-family: var(--arabic-font); font-size: 0.95rem; display: block; margin-top: 0.5rem; }
+        .input-group { margin-bottom: 1.25rem; }
+        .input-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text); }
+        .input-group label .arabic { font-family: var(--arabic-font); font-size: 0.85rem; color: var(--text-light); display: block; }
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        .input-group input:focus { outline: none; border-color: var(--primary); }
+        .calc-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .calc-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(26, 95, 60, 0.3); }
+        .calc-btn .arabic { font-family: var(--arabic-font); font-size: 0.9rem; display: block; margin-top: 0.25rem; }
+        .result-box {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: #f0f7f4;
+            border-radius: 12px;
+            text-align: center;
+            display: none;
+        }
+        .result-box.active { display: block; animation: fadeIn 0.3s ease; }
+        .result-value { font-size: 2.5rem; font-weight: 700; color: var(--primary); }
+        .result-label { color: var(--text-light); margin-top: 0.25rem; }
+        .result-label .arabic { font-family: var(--arabic-font); font-size: 0.9rem; }
+        .portion-guide {
+            margin-top: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        .portion-item {
+            background: #fff9e6;
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid #f0e6c8;
+        }
+        .portion-item .icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .portion-item .measure { font-weight: 600; color: var(--text); font-size: 0.9rem; }
+        .portion-item .measure .arabic { font-family: var(--arabic-font); font-size: 0.8rem; display: block; }
+        .portion-item .desc { font-size: 0.8rem; color: var(--text-light); margin-top: 0.25rem; }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            position: relative;
+        }
+        .search-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            background: var(--card);
+            transition: all 0.3s;
+        }
+        .search-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(26, 95, 60, 0.1); }
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+        .filter-container {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+        .filter-tag {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            user-select: none;
+        }
+        .filter-tag:hover, .filter-tag.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .filter-tag .arabic { font-family: var(--arabic-font); font-size: 0.75rem; display: block; }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.6rem; }
+            .header .arabic-title { font-size: 1.4rem; }
+            .recipe-grid { grid-template-columns: 1fr; }
+            .nutrition-grid { grid-template-columns: repeat(2, 1fr); }
+            .modal { max-height: 95vh; }
+            .day-content { grid-template-columns: 1fr; }
+            .lang-toggle { top: 10px; right: 10px; padding: 6px 12px; font-size: 0.85rem; }
+        }
+        @media print {
+            .nav-container, .modal-overlay, .search-container, .filter-container, .lang-toggle { display: none !important; }
+            .section { display: block !important; page-break-before: always; }
+            .recipe-card { break-inside: avoid; }
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--primary-light); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <button class="lang-toggle" onclick="toggleLanguage()">
+        <span>🌐</span>
+        <span id="langText">العربية</span>
+    </button>
+
+        <header class="header">
+        <div style="display:flex;align-items:center;justify-content:center;gap:1.5rem;margin-bottom:1rem;flex-wrap:wrap;">
+            <img src="/mnt/agents/upload/Gemini_Generated_Image_6tds7i6tds7i6tds.png" alt="Diet Pocket Logo" style="width:80px;height:80px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.2));border-radius:12px;background:white;padding:4px;">
+            <div style="text-align:center;">
+                <h1>🇸🇦 Saudi Family Healthy Recipe Book</h1>
+                <div class="arabic-title">كتاب الطبخ السعودي الصحي للعائلة</div>
+            </div>
+            <img src="/mnt/agents/upload/Gemini_Generated_Image_6tds7i6tds7i6tds.png" alt="Diet Pocket Logo" style="width:80px;height:80px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.2));border-radius:12px;background:white;padding:4px;">
+        </div>
+        <p class="subtitle">
+            50 Traditional & Modern Saudi Recipes with Calories, Protein, Carbohydrates, and Healthy Cooking Tips<br>
+            <span class="arabic">٥٠ وصفة سعودية تقليدية وعصرية مع السعرات الحرارية والبروتين والكربوهيدرات ونصائح الطبخ الصحي</span>
+        </p>
+        <span class="badge">🌿 Family Nutrition Guide | دليل التغذية العائلية</span>
+        <div style="margin-top:1rem;font-size:0.85rem;opacity:0.85;font-weight:500;">
+            <span style="display:inline-flex;align-items:center;gap:0.5rem;background:rgba(255,255,255,0.15);padding:0.4rem 1rem;border-radius:20px;">
+                🍽️ Powered by <strong>Diet Pocket</strong> | مدعوم من <strong>دايت بوكت</strong>
+            </span>
+        </div>
+    </header>
+
+    <nav class="nav-container">
+        <div class="nav">
+            <button class="nav-btn active" onclick="showSection('recipes')">
+                <span>📖 Recipes</span>
+                <span class="arabic">الوصفات</span>
+            </button>
+            <button class="nav-btn" onclick="showSection('mealplan')">
+                <span>📅 7-Day Plan</span>
+                <span class="arabic">خطة ٧ أيام</span>
+            </button>
+            <button class="nav-btn" onclick="showSection('pantry')">
+                <span>🥫 Pantry</span>
+                <span class="arabic">المخزن</span>
+            </button>
+            <button class="nav-btn" onclick="showSection('calculator')">
+                <span>🧮 Calculator</span>
+                <span class="arabic">الحاسبة</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main">
+        <section id="recipes" class="section active">
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search recipes... | ابحث في الوصفات..." onkeyup="searchRecipes()">
+            </div>
+            <div class="filter-container" id="filterContainer">
+                <span class="filter-tag active" onclick="filterRecipes('all')">
+                    All<br><span class="arabic">الكل</span>
+                </span>
+                <span class="filter-tag" onclick="filterRecipes('breakfast')">
+                    Breakfast<br><span class="arabic">الإفطار</span>
+                </span>
+                <span class="filter-tag" onclick="filterRecipes('lunch')">
+                    Lunch & Dinner<br><span class="arabic">الغداء والعشاء</span>
+                </span>
+                <span class="filter-tag" onclick="filterRecipes('high-protein')">
+                    High Protein<br><span class="arabic">بروتين عالي</span>
+                </span>
+                <span class="filter-tag" onclick="filterRecipes('salad')">
+                    Salads<br><span class="arabic">السلطات</span>
+                </span>
+                <span class="filter-tag" onclick="filterRecipes('snack')">
+                    Snacks<br><span class="arabic">الوجبات الخفيفة</span>
+                </span>
+                <span class="filter-tag" onclick="filterRecipes('dessert')">
+                    Desserts<br><span class="arabic">الحلويات</span>
+                </span>
+            </div>
+            <div id="recipeGrid" class="recipe-grid"></div>
+        </section>
+
+        <section id="mealplan" class="section">
+            <h2 class="section-title">
+                <span class="section-icon">📅</span>
+                <span>7-Day Family Meal Plan</span>
+                <span class="arabic">خطة وجبات العائلة لـ ٧ أيام</span>
+            </h2>
+            <div class="meal-plan-container" id="mealPlanContainer"></div>
+        </section>
+
+        <section id="pantry" class="section">
+            <h2 class="section-title">
+                <span class="section-icon">🥫</span>
+                <span>Healthy Saudi Pantry Checklist</span>
+                <span class="arabic">قائمة مخزن المطبخ السعودي الصحي</span>
+            </h2>
+            <div class="pantry-grid" id="pantryGrid"></div>
+        </section>
+
+        <section id="calculator" class="section">
+            <h2 class="section-title">
+                <span class="section-icon">🧮</span>
+                <span>Calorie & Portion Calculator</span>
+                <span class="arabic">حاسبة السعرات والحصص</span>
+            </h2>
+            <div class="calculator-card">
+                <div class="formula-box">
+                    <div class="formula">
+                        Energy (kcal) = 4×Protein + 4×Carbs + 9×Fat<br>
+                        <span class="arabic">الطاقة (سعرة) = ٤×بروتين + ٤×كربوهيدرات + ٩×دهون</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>
+                        Protein (grams) | البروتين (جرام)
+                    </label>
+                    <input type="number" id="proteinInput" placeholder="e.g. 25 | مثال ٢٥" min="0" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label>
+                        Carbohydrates (grams) | الكربوهيدرات (جرام)
+                    </label>
+                    <input type="number" id="carbsInput" placeholder="e.g. 45 | مثال ٤٥" min="0" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label>
+                        Fat (grams) | الدهون (جرام)
+                    </label>
+                    <input type="number" id="fatInput" placeholder="e.g. 12 | مثال ١٢" min="0" step="0.1">
+                </div>
+                <button class="calc-btn" onclick="calculateCalories()">
+                    Calculate Energy<br>
+                    <span class="arabic">احسب السعرات الحرارية</span>
+                </button>
+                <div class="result-box" id="resultBox">
+                    <div class="result-value" id="resultValue">0</div>
+                    <div class="result-label">
+                        kilocalories (kcal)<br>
+                        <span class="arabic">سعرة حرارية</span>
+                    </div>
+                </div>
+                <div class="portion-guide">
+                    <div class="portion-item">
+                        <div class="icon">🍚</div>
+                        <div class="measure">
+                            1/2 cup<br>
+                            <span class="arabic">نصف كوب</span>
+                        </div>
+                        <div class="desc">Cooked Rice | أرز مطبوخ</div>
+                    </div>
+                    <div class="portion-item">
+                        <div class="icon">🥩</div>
+                        <div class="measure">
+                            Palm Size<br>
+                            <span class="arabic">حجم الكف</span>
+                        </div>
+                        <div class="desc">Meat / Fish | لحم / سمك</div>
+                    </div>
+                    <div class="portion-item">
+                        <div class="icon">🫒</div>
+                        <div class="measure">
+                            1 tsp<br>
+                            <span class="arabic">ملعقة صغيرة</span>
+                        </div>
+                        <div class="desc">Oil / Butter | زيت / سمن</div>
+                    </div>
+                    <div class="portion-item">
+                        <div class="icon">🥜</div>
+                        <div class="measure">
+                            Small Handful<br>
+                            <span class="arabic">حفنة صغيرة</span>
+                        </div>
+                        <div class="desc">Nuts / Seeds | مكسرات / بذور</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-overlay" id="recipeModal" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <button class="modal-close" onclick="closeModal()">×</button>
+                <div class="modal-title" id="modalTitle">
+                    Recipe Title
+                    <span class="arabic" id="modalTitleAr">عنوان الوصفة</span>
+                </div>
+                <div class="modal-subtitle" id="modalSubtitle">Category • Time</div>
+            </div>
+            <div class="modal-body">
+                <img class="modal-image" id="modalImage" src="" alt="">
+                <div class="nutrition-grid" id="modalNutrition"></div>
+                <div class="detail-section">
+                    <h3>
+                        📝 Ingredients
+                        <span class="arabic">المكونات</span>
+                    </h3>
+                    <ul class="ingredients-list" id="modalIngredients"></ul>
+                </div>
+                <div class="detail-section">
+                    <h3>
+                        👨‍🍳 Instructions
+                        <span class="arabic">طريقة التحضير</span>
+                    </h3>
+                    <ol class="instructions-list" id="modalInstructions"></ol>
+                </div>
+                <div class="tips-box">
+                    <h4>
+                        💡 Healthy Cooking Tip
+                        <span class="arabic">نصيحة الطبخ الصحي</span>
+                    </h4>
+                    <p id="modalTips">
+                        Tip content
+                        <span class="arabic" id="modalTipsAr">محتوى النصيحة</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+<script src="recipe_images.js"></script>
+<script>
+const recipes = [
+    { id: 1, title: "Whole Wheat Tamees with Labneh & Cucumber", titleAr: "تamees القمح الكامل مع اللبنة والخيار", category: "breakfast", categoryAr: "إفطار", emoji: "🫓", time: "15 min", timeAr: "١٥ دقيقة", calories: 280, protein: 12, carbs: 38, fat: 8, image: "", ingredients: ["1 whole wheat tamees bread | 1 خبز تamees القمح الكامل", "3 tbsp labneh (strained yogurt) | ٣ ملاعق كبيرة لبنة", "1/2 cucumber sliced | ١/٢ خيار مقطع", "1 tsp olive oil | ١ ملعقة صغيرة زيت زيتون", "Zaatar sprinkle | رشة زعتر", "Pinch of sea salt | رشة ملح بحري"], instructions: ["Warm the tamees bread slightly on a dry pan or in the oven. | سخن خبز التamees قليلاً على مقلاة جافة أو في الفرن.", "Spread labneh evenly across the surface. | افرد اللبنة بالتساوي على السطح.", "Layer cucumber slices on top. | ضع شرائح الخيار فوقها.", "Drizzle with olive oil and sprinkle zaatar and salt. | رش بزيت الزيتون والزعتر والملح.", "Roll or fold and serve immediately. | لفها أو اطويها وقدمها فوراً."], tips: "Use low-fat labneh to reduce calories while keeping protein high. Whole wheat provides fiber that keeps you full longer.", tipsAr: "استخدم اللبنة قليلة الدسم لتقليل السعرات مع الحفاظ على البروتين العالي. القمح الكامل يوفر الألياف التي تبقيك شبعاً لفترة أطول." },
+    { id: 2, title: "Shakshuka with Vegetables", titleAr: "شكشوكة بالخضار", category: "breakfast", categoryAr: "إفطار", emoji: "🍳", time: "25 min", timeAr: "٢٥ دقيقة", calories: 320, protein: 18, carbs: 22, fat: 16, image: "images/7_Cherry_Tomato_Broccolini_Shakshuk.png", ingredients: ["3 eggs | ٣ بيضات", "1 cup diced tomatoes | ١ كوب طماطم مفرومة", "1/2 bell pepper diced | ١/٢ فلفل حلو مفروم", "1/4 onion chopped | ١/٤ بصلة مفرومة", "1 tsp olive oil | ١ ملعقة صغيرة زيت زيتون", "1 tsp cumin | ١ ملعقة صغيرة كمون", "1/2 tsp paprika | ١/٢ ملعقة صغيرة بابريكا", "Fresh parsley | بقدونس طازج"], instructions: ["Heat olive oil in a skillet over medium heat. | سخن زيت الزيتون في مقلاة على نار متوسطة.", "Saute onion and bell pepper until soft (5 min). | قلي البصل والفلفل حتى يلين (٥ دقائق).", "Add tomatoes, cumin, and paprika. Simmer 10 min. | أضف الطماطم والكمون والبابريكا. اتركه على نار هادئة ١٠ دقائق.", "Create wells in the sauce and crack eggs into them. | اصنع حفراً في الصلصة واكسر البيض فيها.", "Cover and cook until eggs are set (5-7 min). | غطِّه واطبخ حتى ينضج البيض (٥-٧ دقائق).", "Garnish with parsley and serve. | زين بالبقدونس وقدم."], tips: "Add spinach or mushrooms for extra fiber. The lycopene in cooked tomatoes is better absorbed with a little fat.", tipsAr: "أضف السبانخ أو الفطر للحصول على ألياف إضافية. الليكوبين في الطماطم المطبوخة يمتص بشكل أفضل مع القليل من الدهون." },
+    { id: 3, title: "Ful Medames Saudi Style", titleAr: "فول مدمس على الطريقة السعودية", category: "breakfast", categoryAr: "إفطار", emoji: "🥘", time: "20 min", timeAr: "٢٠ دقيقة", calories: 290, protein: 15, carbs: 42, fat: 6, image: "images/6_Fava_Beans_with_Saudi_Recipe_Americana.png", ingredients: ["1 cup cooked fava beans | ١ كوب فول مدمس مطبوخ", "2 tbsp olive oil | ٢ ملعقة كبيرة زيت زيتون", "1 lemon juiced | عصير ليمونة", "2 cloves garlic minced | ٢ فص ثوم مهروس", "1 tsp cumin | ١ ملعقة صغيرة كمون", "Chopped parsley | بقدونس مفروم", "Whole wheat pita for serving | خبز pita القمح الكامل للتقديم"], instructions: ["Warm fava beans in a pot with a little water. | سخن الفول في قدر مع القليل من الماء.", "Mash slightly with a fork leaving some whole. | اهرسه قليلاً بشوكة مع ترك بعض الحبات كاملة.", "Mix in olive oil, lemon juice, garlic, and cumin. | امزج زيت الزيتون وعصير الليمون والثوم والكمون.", "Simmer for 5 minutes to blend flavors. | اتركه على نار هادئة ٥ دقائق لتختلط النكهات.", "Top with parsley and serve with warm pita. | زين بالبقدونس وقدم مع خبز pita دافئ."], tips: "Fava beans are excellent plant protein and fiber source. Prepare a large batch on Sunday for quick breakfasts all week.", tipsAr: "الفول مصدر ممتاز للبروتين النباتي والألياف. حضّر كمية كبيرة يوم الأحد للحصول على إفطار سريع طوال الأسبوع." },
+    { id: 4, title: "Date & Oat Breakfast Bowl", titleAr: "وعاء الإفطار بالتمور والشوفان", category: "breakfast", categoryAr: "إفطار", emoji: "🥣", time: "10 min", timeAr: "١٠ دقائق", calories: 350, protein: 10, carbs: 58, fat: 8, image: "", ingredients: ["1/2 cup rolled oats | ١/٢ كوب شوفان مجروش", "1 cup low-fat milk or almond milk | ١ كوب حليب قليل الدسم أو حليب اللوز", "3 dates pitted and chopped | ٣ تمرات منزوعة النوى ومفرومة", "1 tbsp honey | ١ ملعقة كبيرة عسل", "1 tbsp chopped walnuts | ١ ملعقة كبيرة جوز مفروم", "1/2 tsp cinnamon | ١/٢ ملعقة صغيرة قرفة", "Pinch of cardamom | رشة هيل"], instructions: ["Cook oats with milk according to package directions (about 5 min). | اطهُ الشوفان مع الحليب حسب تعليمات العبوة (حوالي ٥ دقائق).", "Stir in chopped dates, cinnamon, and cardamom. | حرك التمر المفروم والقرفة والهيل.", "Transfer to a bowl. | انقله إلى وعاء.", "Top with walnuts and drizzle honey. | زين بالجوز ورش العسل.", "Serve warm for sustained morning energy. | قدمه دافئاً للحصول على طاقة صباحية مستدامة."], tips: "Dates provide natural sweetness and potassium. The fiber in oats combined with date sugar prevents blood sugar spikes.", tipsAr: "التمور توفر الحلاوة الطبيعية والبوتاسيوم. الألياف في الشوفان مع سكر التمر تمنع ارتفاع سكر الدم." },
+    { id: 5, title: "Saudi Egg & Vegetable Muffins", titleAr: "مافن البيض والخضار السعودي", category: "breakfast", categoryAr: "إفطار", emoji: "🧁", time: "30 min", timeAr: "٣٠ دقيقة", calories: 180, protein: 14, carbs: 6, fat: 11, image: "", ingredients: ["4 eggs | ٤ بيضات", "1/4 cup diced tomatoes | ١/٤ كوب طماطم مفرومة", "1/4 cup spinach chopped | ١/٤ كوب سبانخ مفرومة", "2 tbsp feta cheese | ٢ ملعقة كبيرة جبنة فيتا", "1 tbsp olive oil | ١ ملعقة كبيرة زيت زيتون", "Salt and pepper | ملح وفلفل", "Muffin tin | صينية مافن"], instructions: ["Preheat oven to 180C (350F). | سخن الفرن إلى ١٨٠ درجة مئوية (٣٥٠ فهرنهايت).", "Whisk eggs with salt and pepper. | اخفق البيض مع الملح والفلفل.", "Grease muffin tin with olive oil. | دهن صينية المافن بزيت الزيتون.", "Divide tomatoes, spinach, and feta among cups. | قسّم الطماطم والسبانخ والفيتا بين الكؤوس.", "Pour egg mixture over vegetables. | صب خليط البيض فوق الخضار.", "Bake 15-18 minutes until set. | اخبز ١٥-١٨ دقيقة حتى ينضج.", "Cool slightly and serve or refrigerate. | اتركه يبرد قليلاً وقدمه أو احفظه في الثلاجة."], tips: "Make 12 on Sunday for grab-and-go breakfasts all week. Each muffin is perfectly portioned protein.", tipsAr: "اصنع ١٢ قطعة يوم الأحد لإفطار سريع طوال الأسبوع. كل مافن يحتوي على بروتين بحصة مثالية." },
+    { id: 6, title: "Greek Yogurt with Dates & Nuts", titleAr: "زبادي يوناني مع التمر والمكسرات", category: "breakfast", categoryAr: "إفطار", emoji: "🥛", time: "5 min", timeAr: "٥ دقائق", calories: 310, protein: 20, carbs: 35, fat: 10, image: "", ingredients: ["1 cup Greek yogurt (2% fat) | ١ كوب زبادي يوناني (٢٪ دسم)", "2 dates chopped | ٢ تمرة مفرومة", "1 tbsp almonds sliced | ١ ملعقة كبيرة لوز مقطع", "1 tbsp pumpkin seeds | ١ ملعقة كبيرة بذور قرع", "1/2 tsp honey | ١/٢ ملعقة صغيرة عسل", "Pinch of cinnamon | رشة قرفة"], instructions: ["Place Greek yogurt in a bowl. | ضع الزبادي اليوناني في وعاء.", "Top with chopped dates evenly. | زين بالتمر المفروم بالتساوي.", "Sprinkle almonds and pumpkin seeds. | رش اللوز وبذور القرع.", "Drizzle honey and dust with cinnamon. | رش العسل ورش القرفة.", "Mix gently and enjoy immediately. | اخلط برفق واستمتع فوراً."], tips: "Greek yogurt has double the protein of regular yogurt. The probiotics support gut health essential for nutrient absorption.", tipsAr: "الزبادي اليوناني يحتوي على ضعف بروتين الزبادي العادي. البروبيوتيك تدعم صحة الأمعاء الأساسية لامتصاص العناصر الغذائية." },
+    { id: 7, title: "Cheese & Zaatar Whole Wheat Wrap", titleAr: "لفافة الجبنة والزعتر بالقمح الكامل", category: "breakfast", categoryAr: "إفطار", emoji: "🌯", time: "10 min", timeAr: "١٠ دقائق", calories: 270, protein: 14, carbs: 32, fat: 9, image: "", ingredients: ["1 whole wheat tortilla | ١ خبز تورتيلا القمح الكامل", "2 tbsp labneh or cream cheese | ٢ ملعقة كبيرة لبنة أو جبنة كريم", "1 tbsp zaatar | ١ ملعقة كبيرة زعتر", "1/4 cucumber sliced | ١/٤ خيار مقطع", "2 cherry tomatoes halved | ٢ طماطم كرزية منصفة", "Lettuce leaves | أوراق خس"], instructions: ["Warm tortilla slightly to make it pliable. | سخن التورتيلا قليلاً لتصبح مرنة.", "Spread labneh or cream cheese evenly. | افرد اللبنة أو الجبنة الكريم بالتساوي.", "Sprinkle zaatar across the surface. | رش الزعتر على السطح.", "Layer cucumber, tomatoes, and lettuce. | ضع الخيار والطماطم والخس.", "Roll tightly and slice in half diagonally. | لفها بإحكام وقطعها نصفين بشكل مائل."], tips: "Zaatar contains thyme which is rich in antioxidants. Whole wheat wrap provides complex carbs for sustained energy.", tipsAr: "الزعتر يحتوي على الزعتر الغني بمضادات الأكسدة. لفافة القمح الكامل توفر كربوهيدرات معقدة لطاقة مستدامة." },
+    { id: 8, title: "Lentil Breakfast Soup", titleAr: "شوربة العدس للإفطار", category: "breakfast", categoryAr: "إفطار", emoji: "🍲", time: "35 min", timeAr: "٣٥ دقيقة", calories: 240, protein: 16, carbs: 35, fat: 4, image: "", ingredients: ["1/2 cup red lentils | ١/٢ كوب عدس أحمر", "3 cups vegetable broth | ٣ أكواب مرق خضار", "1 carrot diced | ١ جزر مفروم", "1/2 onion chopped | ١/٢ بصلة مفرومة", "1 tsp cumin | ١ ملعقة صغيرة كمون", "1/2 tsp turmeric | ١/٢ ملعقة صغيرة كركم", "1 tsp olive oil | ١ ملعقة صغيرة زيت زيتون", "Lemon wedge | شريحة ليمون"], instructions: ["Heat oil in a pot, saute onion and carrot (5 min). | سخن الزيت في قدر، قلي البصل والجزر (٥ دقائق).", "Add lentils, broth, cumin, and turmeric. | أضف العدس والمرق والكمون والكركم.", "Bring to boil, then simmer 20 min until lentils soft. | اغلِه ثم اتركه على نار هادئة ٢٠ دقيقة حتى يلين العدس.", "Blend partially for creamy texture or leave chunky. | اهرسه جزئياً للحصول على قوام كريمي أو اتركه خشناً.", "Serve with lemon wedge for brightness. | قدمه مع شريحة ليمون للإضاءة."], tips: "Red lentils cook faster than brown and are easier to digest. Turmeric adds anti-inflammatory benefits perfect for morning wellness.", tipsAr: "العدس الأحمر يطهى أسرع من البني وأسهل في الهضم. الكركم يضيف فوائد مضادة للالتهابات مثالية للعافية الصباحية." },
+    { id: 9, title: "Balaleet Light Version", titleAr: "بلاليط النسخة الخفيفة", category: "breakfast", categoryAr: "إفطار", emoji: "🍜", time: "20 min", timeAr: "٢٠ دقيقة", calories: 310, protein: 8, carbs: 55, fat: 6, image: "images/2_Balaleet_Sweet_Vermicelli_and_Eggs.png", ingredients: ["100g vermicelli noodles | ١٠٠ غرام شعيرية", "2 tbsp olive oil | ٢ ملعقة كبيرة زيت زيتون", "3 cardamom pods | ٣ حبات هيل", "1 tbsp rose water | ١ ملعقة كبيرة ماء ورد", "2 tbsp honey | ٢ ملعقة كبيرة عسل", "2 eggs (omelette style) | ٢ بيضة (أومليت)", "Saffron pinch | رشة زعفران"], instructions: ["Toast vermicelli in oil with cardamom until golden. | حمص الشعيرية في الزيت مع الهيل حتى تصبح ذهبية.", "Add water and cook until tender (8 min). | أضف الماء واطبخ حتى تنضج (٨ دقائق).", "Stir in rose water, honey, and saffron. | حرك ماء الورد والعسل والزعفران.", "Cook eggs as thin omelette, slice into strips. | اطبخ البيض كأومليت رقيق، قطعه إلى شرائط.", "Top noodles with egg strips and serve warm. | ضع شرائط البيض فوق الشعيرية وقدمها دافئة."], tips: "This lighter version uses less oil and honey than traditional. Cardamom aids digestion and adds authentic Saudi flavor.", tipsAr: "هذه النسخة الخفيفة تستخدم زيتاً وعسلاً أقل من التقليدية. الهيل يساعد الهضم ويضيف نكهة سعودية أصيلة." },
+    { id: 10, title: "High-Protein Saudi Breakfast Plate", titleAr: "طبق الإفطار السعودي عالي البروتين", category: "breakfast", categoryAr: "إفطار", emoji: "🍽️", time: "20 min", timeAr: "٢٠ دقيقة", calories: 450, protein: 35, carbs: 28, fat: 22, image: "", ingredients: ["2 eggs scrambled | ٢ بيضة مخفوقة", "100g grilled chicken breast | ١٠٠ غرام صدر دجاج مشوي", "1/2 avocado sliced | ١/٢ أفوكادو مقطع", "2 tbsp hummus | ٢ ملعقة كبيرة حمص", "Whole wheat pita | خبز pita القمح الكامل", "Cherry tomatoes | طماطم كرزية", "Olives (5-6 pieces) | زيتون (٥-٦ حبات)"], instructions: ["Season chicken with Saudi spice mix, grill 6 min per side. | تبل الدجاج بخلطة البهارات السعودية، شوِّه ٦ دقائق لكل جانب.", "Scramble eggs with a splash of milk. | اخفق البيض مع رشة حليب.", "Warm pita bread. | سخن خبز pita.", "Arrange everything on a plate: chicken, eggs, avocado, hummus, tomatoes, and olives. | رتب كل شيء في طبق: الدجاج والبيض والأفوكادو والحمص والطماطم والزيتون.", "Serve with pita on the side. | قدمه مع خبز pita على الجانب."], tips: "This power breakfast provides 35g protein to fuel your morning. The healthy fats from avocado and olives support hormone production.", tipsAr: "هذا الإفطار القوي يوفر ٣٥ غرام بروتين لتزويد صباحك. الدهون الصحية من الأفوكادو والزيتون تدعم إنتاج الهرمونات." },
+    { id: 11, title: "Healthy Chicken Kabsa", titleAr: "كبسة الدجاج الصحية", category: "lunch", categoryAr: "غداء", emoji: "🍗", time: "60 min", timeAr: "٦٠ دقيقة", calories: 480, protein: 38, carbs: 52, fat: 12, image: "images/5_Chicken_Kabsa_Arabian_Chicken_and.png", ingredients: ["500g chicken breast (skinless) | ٥٠٠ غرام صدر دجاج (منزوع الجلد)", "2 cups brown rice | ٢ كوب أرز بني", "1 onion sliced | ١ بصلة مقطعة", "2 tomatoes diced | ٢ طماطم مفرومة", "2 tbsp kabsa spice mix | ٢ ملعقة كبيرة خلطة بهارات كبسة", "1 tbsp olive oil | ١ ملعقة كبيرة زيت زيتون", "4 cups chicken broth | ٤ أكواب مرق دجاج", "Mixed nuts for garnish | مكسرات مشكلة للتزيين"], instructions: ["Brown chicken in olive oil, remove and set aside. | حمّر الدجاج في زيت الزيتون، أخرجه واتركه جانباً.", "Saute onion until caramelized (10 min). | قلي البصل حتى يتكرمل (١٠ دقائق).", "Add tomatoes and kabsa spices, cook 5 min. | أضف الطماطم وبهارات الكبسة، اطبخ ٥ دقائق.", "Add rice and broth, bring to boil. | أضف الأرز والمرق، اغلِه.", "Place chicken on top, cover and simmer 35 min. | ضع الدجاج فوقه، غطِّه واتركه على نار هادئة ٣٥ دقيقة.", "Garnish with toasted nuts and serve. | زين بالمكسرات المحمصة وقدم."], tips: "Using brown rice instead of white triples the fiber content. Chicken breast keeps saturated fat low while maintaining authentic flavor.", tipsAr: "استخدام الأرز البني بدلاً من الأبيض يضاعف محتوى الألياف ثلاث مرات. صدر الدجاج يبقي الدهون المشبعة منخفضة مع الحفاظ على النكهة الأصيلة." },
+    { id: 12, title: "Brown Rice Kabsa with Mixed Vegetables", titleAr: "كبسة الأرز البني بالخضار المشكلة", category: "lunch", categoryAr: "غداء", emoji: "🥘", time: "55 min", timeAr: "٥٥ دقيقة", calories: 380, protein: 12, carbs: 68, fat: 8, image: "", ingredients: ["2 cups brown rice | ٢ كوب أرز بني", "1 carrot diced | ١ جزر مفروم", "1 cup green beans | ١ كوب فاصوليا خضراء", "1/2 cup peas | ١/٢ كوب بازلاء", "1 onion sliced | ١ بصلة مقطعة", "2 tomatoes diced | ٢ طماطم مفرومة", "2 tbsp kabsa spices | ٢ ملعقة كبيرة بهارات كبسة", "1 tbsp olive oil | ١ ملعقة كبيرة زيت زيتون", "Vegetable broth | مرق خضار"], instructions: ["Saute onion in oil until golden. | قلي البصل في الزيت حتى يصبح ذهبياً.", "Add vegetables and spices, cook 5 min. | أضف الخضار والبهارات، اطبخ ٥ دقائق.", "Add rice and broth (3 cups). | أضف الأرز والمرق (٣ أكواب).", "Bring to boil, reduce heat, cover 40 min. | اغلِه، خفف الحرارة، غطِّه ٤٠ دقيقة.", "Fluff with fork and let rest 5 min before serving. | فككه بشوكة واتركه ٥ دقائق قبل التقديم."], tips: "This vegetarian version is perfect for Meatless Mondays. The variety of vegetables provides diverse phytonutrients and vitamins.", tipsAr: "هذه النسخة النباتية مثالية لأيام الاثنين بدون لحم. تنوع الخضار يوفر مواد نباتية وفيتامينات متنوعة." },
+    { id: 13, title: "Fish Kabsa", titleAr: "كبسة السمك", category: "lunch", categoryAr: "غداء", emoji: "🐟", time: "45 min", timeAr: "٤٥ دقيقة", calories: 420, protein: 35, carbs: 48, fat: 10, image: "", ingredients: ["500g white fish fillets (hammour or snapper) | ٥٠٠ غرام فيليه سمك أبيض (هامور أو سنابر)", "2 cups brown rice | ٢ كوب أرز بني", "1 onion sliced | ١ بصلة مقطعة", "2 tomatoes diced | ٢ طماطم مفرومة", "1 lemon sliced | ١ ليمونة مقطعة", "2 tbsp kabsa spices | ٢ ملعقة كبيرة بهارات كبسة", "1 tbsp olive oil | ١ ملعقة كبيرة زيت زيتون", "Fresh cilantro | كزبرة طازجة"], instructions: ["Season fish with half the spices and lemon. | تبل السمك بنصف البهارات والليمون.", "Saute onion, add tomatoes and remaining spices. | قلي البصل، أضف الطماطم والبهارات المتبقية.", "Add rice and water, bring to boil. | أضف الأرز والماء، اغلِه.", "Place fish on top of rice, cover and cook 25 min. | ضع السمك فوق الأرز، غطِّه واطبخ ٢٥ دقيقة.", "Garnish with cilantro and lemon slices. | زين بالكزبرة وشرائح الليمون."], tips: "Fish provides omega-3 fatty acids essential for heart health. Choose sustainably caught local fish when possible.", tipsAr: "السمك يوفر أحماض أوميغا ٣ الدهنية الأساسية لصحة القلب. اختر السمك المحلي المستدام عندما يكون ذلك ممكناً." },
+    { id: 14, title: "Shrimp Kabsa", titleAr: "كبسة الروبيان", category: "lunch", categoryAr: "غداء", emoji: "🦐", time: "40 min", timeAr: "٤٠ دقيقة", calories: 350, protein: 30, carbs: 45, fat: 6, image: "", ingredients: ["400g shrimp peeled | ٤٠٠ غرام روبيان مقشر", "2 cups brown rice | ٢ كوب أرز بني", "1 onion diced | ١ بصلة مفرومة", "2 tomatoes diced | ٢ طماطم مفرومة", "2 cloves garlic minced | ٢ فص ثوم مهروس", "2 tbsp kabsa spices | ٢ ملعقة كبيرة بهارات كبسة", "1 tbsp olive oil | ١ ملعقة كبيرة زيت زيتون", "Lemon juice | عصير ليمون"], instructions: ["Saute shrimp with garlic and half spices for 3 min, remove. | قلي الروبيان مع الثوم ونصف البهارات ٣ دقائق، أخرجه.", "Cook onion and tomatoes with remaining spices. | اطبخ البصل والطماطم مع البهارات المتبقية.", "Add rice and broth, simmer 30 min. | أضف الأرز والمرق، اتركه على نار هادئة ٣٠ دقيقة.", "Stir in shrimp during last 5 min of cooking. | حرك الروبيان في آخر ٥ دقائق من الطبخ.", "Finish with lemon juice and serve. | أكمل بعصير الليمون وقدم."], tips: "Shrimp is low in calories but high in protein and iodine. Do not overcook shrimp or they become rubbery.", tipsAr: "الروبيان منخفض السعرات لكنه عالي البروتين واليود. لا تطبخ الروبيان أكثر من اللازم أو سيصبح مطاطياً." },
+    { id: 15, title: "Saleeg Light Version", titleAr: "السليق النسخة الخفيفة", category: "lunch", categoryAr: "غداء", emoji: "🍚", time: "50 min", timeAr: "٥٠ دقيقة", calories: 340, protein: 28, carbs: 42, fat: 6, image: "images/3_Saleeg.png", ingredients: ["2 cups short grain rice | ٢ كوب أرز حبة قصيرة", "500g chicken breast | ٥٠٠ غرام صدر دجاج", "4 cups chicken broth (low sodium) | ٤ أكواب مرق دجاج (قليل الصوديوم)", "1 tbsp olive oil | ١ ملعقة كبيرة زيت زيتون", "1 tsp black pepper | ١ ملعقة صغيرة فلفل أسود", "Cardamom pods | حبات هيل", "Milk (1/2 cup, optional) | حليب (١/٢ كوب، اختياري)"], instructions: ["Boil chicken in broth with cardamom until cooked (20 min). | اغلِ الدجاج في المرق مع الهيل حتى ينضج (٢٠ دقيقة).", "Remove chicken, shred and set aside. | أخرج الدجاج، مزقه واتركه جانباً.", "Add rice to broth, cook until creamy (25 min). | أضف الأرز إلى المرق، اطبخ حتى يصبح كريمياً (٢٥ دقيقة).", "Stir in milk if using for extra creaminess. | حرك الحليب إذا كنت تستخدمه للحصول على قوام أكثر كريمية.", "Serve rice topped with shredded chicken and pepper. | قدم الأرز مزيناً بالدجاج الممزق والفلفل."], tips: "Using low-sodium broth lets you control salt intake. The light version skips heavy cream but keeps the comforting texture.", tipsAr: "استخدام مرق قليل الصوديوم يتيح لك التحكم في تناول الملح. النسخة الخفيفة تتخطى الكريمة الثقيلة لكنها تحتفظ بالقوام المريح." },
+    { id: 16, title: "Jareesh with Chicken", titleAr: "الجريش بالدجاج", category: "lunch", categoryAr: "غداء", emoji: "🌾", time: "90 min", timeAr: "٩٠ دقيقة", calories: 400, protein: 32, carbs: 48, fat: 8, image: "images/4_Jareesh_Crushed_Wheat_.png", ingredients: ["1 cup crushed wheat (jareesh) | ١ كوب قمح مجروش (جريش)", "400g chicken breast cubed | ٤٠٠ غرام صدر دجاج مكعبات", "1 onion chopped | ١ بصلة مفرومة", "2 tbsp olive oil | ٢ ملعقة كبيرة زيت زيتون", "1 tsp black pepper | ١ ملعقة صغيرة فلفل أسود", "1 tsp cumin | ١ ملعقة صغيرة كمون", "4 cups broth | ٤ أكواب مرق", "Yogurt for serving | زبادي للتقديم"], instructions: ["Soak jareesh in water for 30 min, drain. | انقع الجريش في الماء ٣٠ دقيقة، صفِّه.", "Saute chicken and onion in oil until browned. | قلي الدجاج والبصل في الزيت حتى يتحمر.", "Add jareesh, spices, and broth. | أضف الجريش والبهارات والمرق.", "Simmer covered for 45 min, stirring occasionally. | اتركه على نار هادئة مغطى ٤٥ دقيقة مع التحريك بين الحين والآخر.", "Serve with a dollop of yogurt on top. | قدمه مع ملعقة زبادي فوقه."], tips: "Jareesh is whole grain wheat rich in fiber and B vitamins. Soaking reduces cooking time and improves digestibility.", tipsAr: "الجريش هو قمح كامل غني بالألياف وفيتامينات ب. النقع يقلل وقت الطبخ ويحسن الهضم." },
+    { id: 17, title: "Jareesh with Lentils", titleAr: "الجريش بالعدس", category: "lunch", categoryAr: "غداء", emoji: "🌾", time: "75 min", timeAr: "٧٥ دقيقة", calories: 360, protein: 18, carbs: 58, fat: 6, image: "", ingredients: ["1 cup jareesh | ١ كوب جريش", "1/2 cup brown lentils | ١/٢ كوب عدس بني", "1 onion chopped | ١ بصلة مفرومة", "2 tbsp olive oil | ٢ ملعقة كبيرة زيت زيتون", "1 tsp cumin | ١ ملعقة صغيرة كمون", "1 tsp coriander | ١ ملعقة صغيرة كزبرة", "5 cups vegetable broth | ٥ أكواب مرق خضار", "Lemon wedges | شرائح ليمون"], instructions: ["Soak jareesh and lentils separately for 30 min. | انقع الجريش والعدس بشكل منفصل ٣٠ دقيقة.", "Saute onion in oil until golden. | قلي البصل في الزيت حتى يصبح ذهبياً.", "Add drained jareesh, lentils, spices, and broth. | أضف الجريش والعدس المصفى والبهارات والمرق.", "Bring to boil, then simmer 50 min until creamy. | اغلِه ثم اتركه على نار هادئة ٥٠ دقيقة حتى يصبح كريمياً.", "Serve with lemon wedges and a drizzle of olive oil. | قدمه مع شرائح الليمون ورشة زيت زيتون."], tips: "Combining grains and lentils creates a complete protein profile. This is an excellent budget-friendly nutritious meal.", tipsAr: "دمج الحبوب والعدس يخلق بروفايل بروتين كامل. هذه وجبة مغذية ومناسبة للميزانية." },
+    { id: 18, title: "Margoog with Lean Beef", titleAr: "المرقوق باللحم البقري الهبر", category: "lunch", categoryAr: "غداء", emoji: "🍲", time: "90 min", timeAr: "٩٠ دقيقة", calories: 450, protein: 35, carbs: 42, fat: 14, image: "images/1_That_Translator_Can_Cook_Margoog.png", ingredients: ["300g lean beef cubed | ٣٠٠ غرام لحم بقري هبر مكعبات", "2 cups whole wheat flour dough | ٢ كوب عجين دقيق القمح الكامل", "2 zucchini diced | ٢ كوسة مفرومة", "2 carrots diced | ٢ جزر مفروم", "1 onion chopped | ١ بصلة مفرومة", "2 tomatoes diced | ٢ طماطم مفرومة", "2 tbsp olive oil | ٢ ملعقة كبيرة زيت زيتون", "Saudi spices | بهارات سعودية"], instructions: ["Brown beef in oil, add onions and cook until soft. | حمّر اللحم في الزيت، أضف البصل واطبخ حتى يلين.", "Add tomatoes, vegetables, and spices with 6 cups water. | أضف الطماطم والخضار والبهارات مع ٦ أكواب ماء.", "Simmer 45 min until beef is tender. | اتركه على نار هادئة ٤٥ دقيقة حتى يلين اللحم.", "Tear dough into pieces and add to pot. | مزق العجين إلى قطع وأضفه إلى القدر.", "Cook 20 more min until dough is cooked through. | اطبخ ٢٠ دقيقة إضافية حتى ينضج العجين.", "Serve hot in traditional style. | قدمه ساخناً على الطريقة التقليدية."], tips: "Choose lean cuts like sirloin or round. The whole wheat dough adds fiber compared to traditional white flour version.", tipsAr: "اختر قطعاً هبرة مثل السيرلوين أو الراوند. عجين القمح الكامل يضيف أليافاً مقارنة بالنسخة التقليدية من دقيق أبيض." },
+    { id: 19, title: "Vegetable Margoog", titleAr: "المرقوق بالخضار", category: "lunch", categoryAr: "غداء", emoji: "🥗", time: "60 min", timeAr: "٦٠ دقيقة", calories: 320, protein: 10, carbs: 55, fat: 8, image: "images/8_Margoog_Recipe.png", ingredients: ["2 cups whole wheat dough | ٢ كوب عجين القمح الكامل", "2 zucchini diced | ٢ كوسة مفرومة", "2 carrots diced | ٢ جزر مفروم", "1 cup chickpeas | ١ كوب حمص", "1 onion chopped | ١ بصلة مفرومة", "2 tomatoes diced | ٢ طماطم مفرومة", "2 tbsp olive oil | ٢ ملعقة كبيرة زيت زيتون", "Vegetable broth | مرق خضار"], instructions: ["Saute onion in oil, add tomatoes and cook 5 min. | قلي البصل في الزيت، أضف الطماطم واطبخ ٥ دقائق.", "Add vegetables, chickpeas, broth, and spices. | أضف الخضار والحمص والمرق والبهارات.", "Simmer 30 min until vegetables are tender. | اتركه على نار هادئة ٣٠ دقيقة حتى يلين الخضار.", "Add torn dough pieces, cook 20 min more. | أضف قطع العجين الممزق، اطبخ ٢٠ دقيقة إضافية.", "Adjust seasoning and serve with a drizzle of olive oil. | اضبط التتبيل وقدمه مع رشة زيت زيتون."], tips: "Chickpeas add protein and fiber making this satisfying without meat. Perfect for vegetarian family members.", tipsAr: "الحمص يضيف البروتين والألياف مما يجعله مشبعاً بدون لحم. مثالي لأفراد العائلة النباتيين." },
+    { id: 20, title: "Healthy Matazeez", titleAr: "المطازيز الصحية", category: "lunch", categoryAr: "غداء", emoji: "🍜", time: "70 min", timeAr: "٧٠ دقيقة", calories: 380, protein: 22, carbs: 52, fat: 8, image: "", ingredients: ["2 cups whole wheat pasta squares | ٢ كوب مربعات معكرونة القمح الكامل", "300g lean lamb or chicken | ٣٠٠ غرام لحم خروف هبر أو دجاج", "2 zucchini | ٢ كوسة", "2 eggplant | ٢ باذنجان", "1 onion | ١ بصلة", "2 tomatoes | ٢ طماطم", "2 tbsp olive oil | ٢ ملعقة كبيرة زيت زيتون", "Saudi spice blend | خلطة بهارات سعودية"], instructions: ["Cut vegetables into large chunks. | قطع الخضار إلى قطع كبيرة.", "Brown meat in oil, add onion and spices. | حمّر اللحم في الزيت، أضف البصل والبهارات.", "Add tomatoes and 6 cups water, simmer 30 min. | أضف الطماطم و٦ أكواب ماء، اتركه على نار هادئة ٣٠ دقيقة.", "Add vegetables and pasta, cook 25 min more. | أضف الخضار والمعكرونة، اطبخ ٢٥ دقيقة إضافية.", "Stir gently and serve when pasta is tender. | حرك برفق وقدم عندما تلين المعكرونة."], tips: "Whole wheat pasta holds up better in stews and adds fiber. Eggplant provides antioxidants that support brain health.", tipsAr: "معكرونة القمح الكامل تتحمل بشكل أفضل في اليخنات وتضيف أليافاً. الباذنجان يوفر مضادات أكسدة تدعم صحة الدماغ." },
+    { id: 21, title: "Lean Meat Qursan", titleAr: "القرصان باللحم الهبر", category: "lunch", categoryAr: "غداء", emoji: "🥘", time: "55 min", timeAr: "٥٥ دقيقة", calories: 410, protein: 32, carbs: 45, fat: 10, image: "images/2_What_is_Qursan_One_of_the_must_try.png", ingredients: ["2 cups whole wheat bread torn | ٢ كوب خبز القمح الكامل ممزق", "300g lean beef strips | ٣٠٠ غرام شرائح لحم بقري هبر", "1 onion sliced | ١ بصلة مقطعة", "2 tomatoes diced | ٢ طماطم مفرومة", "2 tbsp olive oil | ٢ ملعقة كبيرة زيت زيتون", "1 tsp cumin | ١ ملعقة صغيرة كمون", "1 tsp coriander | ١ ملعقة صغيرة كزبرة", "Cilantro for garnish | كزبرة للتزيين"], instructions: ["Saute beef strips until browned, remove. | قلي شرائح اللحم حتى تحمر، أخرجها.", "Cook onion until caramelized, add tomatoes and spices. | اطبخ البصل حتى يتكرمل، أضف الطماطم والبهارات.", "Add 4 cups broth and bring to boil. | أضف ٤ أكواب مرق واغلِه.", "Add torn bread, simmer 15 min until soaked. | أضف الخبز الممزق، اتركه على نار هادئة ١٥ دقيقة حتى يتشرب.", "Return beef to pot, heat through. | أعد اللحم إلى القدر، سخنه.", "Garnish with cilantro and serve. | زين بالكزبرة وقدم."], tips: "Tearing bread instead of cutting creates better texture for absorbing the flavorful broth. Use day-old bread for best results.", tipsAr: "تمزيق الخبز بدلاً من تقطيعه يخلق قواماً أفضل لامتصاص المرق النكهة. استخدم خبز اليوم السابق لأفضل النتائج." },
+    { id: 22, title: "Chicken Qursan", titleAr: "القرصان بالدجاج", category: "lunch", categoryAr: "غداء", emoji: "🍗", time: "50 min", timeAr: "٥٠ دقيقة", calories: 380, protein: 35, carbs: 42, fat: 8, image: "", ingredients: ["2 cups whole wheat bread torn | ٢ كوب خبز القمح الكامل ممزق", "400g chicken breast cubed | ٤٠٠ غرام صدر دجاج مكعبات", "1 onion sliced | ١ بصلة مقطعة", "2 tomatoes diced | ٢ طماطم مفرومة", "2 tbsp olive oil | ٢ ملعقة كبيرة زيت زيتون", "1 tsp Saudi spice mix | ١ ملعقة صغيرة خلطة بهارات سعودية", "Chicken broth | مرق دجاج", "Pine nuts for garnish | صنوبر للتزيين"], instructions: ["Brown chicken in oil with spices. | حمّر الدجاج في الزيت مع البهارات.", "Add onion and cook until soft. | أضف البصل واطبخ حتى يلين.", "Add tomatoes and broth, simmer 20 min. | أضف الطماطم والمرق، اتركه على نار هادئة ٢٠ دقيقة.", "Add torn bread, cook 15 min until absorbed. | أضف الخبز الممزق، اطبخ ١٥ دقيقة حتى يتشرب.", "Toast pine nuts and sprinkle on top before serving. | حمص الصنوبر ورشه فوق قبل التقديم."], tips: "Chicken breast keeps this lighter than traditional versions. Pine nuts add healthy fats and a satisfying crunch.", tipsAr: "صدر الدجاج يجعله أخف من النسخ التقليدية. الصنوبر يضيف دهون صحية ومقرمشة مرضية." },
+    { id: 23, title: "Grilled Chicken with Saudi Spice Rub", titleAr: "دجاج مشوي ببهارات السعودية", category: "lunch", categoryAr: "غداء", emoji: "🍖", time: "30 min", timeAr: "٣٠ دقيقة", calories: 320, protein: 40, carbs: 8, fat: 14, image: "", ingredients: ["500g chicken breast | ٥٠٠ غرام صدر دجاج", "2 tbsp Saudi spice mix | ٢ ملعقة كبيرة خلطة بهارات سعودية", "1 tbsp olive oil | ١ ملعقة كبيرة زيت زيتون", "1 lemon juiced | ١ ليمونة معصورة", "3 cloves garlic minced | ٣ فصوص ثوم مهروسة", "1 tsp black pepper | ١ ملعقة صغيرة فلفل أسود", "Fresh herbs for garnish | أعشاب طازجة للتزيين"], instructions: ["Mix spices, oil, lemon, and garlic into a paste. | امزج البهارات والزيت والليمون والثوم في معجون.", "Coat chicken thoroughly and marinate 15 min (or overnight). | غطِّ الدجاج جيداً واتركه يتبل ١٥ دقيقة (أو طوال الليل).", "Grill over medium heat 6-7 min per side. | شوِّه على نار متوسطة ٦-٧ دقائق لكل جانب.", "Rest 5 min before slicing. | اتركه ٥ دقائق قبل التقطيع.", "Serve with grilled vegetables or salad. | قدمه مع خضار مشوية أو سلطة."], tips: "Marinating overnight deepens flavor and tenderizes meat. The spice mix typically contains black pepper, coriander, cardamom, and saffron.", tipsAr: "التتبيل طوال الليل يعمق النكهة ويلين اللحم. خلطة البهارات تحتوي عادةً على فلفل أسود وكزبرة وهيل وزعفران." },
+    { id: 24, title: "Oven-Roasted Fish with Rice", titleAr: "سمك مشوي في الفرن مع الأرز", category: "lunch", categoryAr: "غداء", emoji: "🐠", time: "35 min", timeAr: "٣٥ دقيقة", calories: 360, protein: 32, carbs: 38, fat: 8, image: "", ingredients: ["400g white fish fillets | ٤٠٠ غرام فيليه سمك أبيض", "1 cup brown rice cooked | ١ كوب أرز بني مطبوخ", "1 lemon sliced | ١ ليمونة مقطعة", "2 tbsp olive oil | ٢ ملعقة كبيرة زيت زيتون", "1 tsp turmeric | ١ ملعقة صغيرة كركم", "1 tsp cumin | ١ ملعقة صغيرة كمون", "Cherry tomatoes | طماطم كرزية", "Fresh dill | شبت طازج"], instructions: ["Preheat oven to 200C (400F). | سخن الفرن إلى ٢٠٠ درجة مئوية (٤٠٠ فهرنهايت).", "Place fish on baking sheet lined with parchment. | ضع السمك على صينية خبز مبطنة بورق الزبدة.", "Drizzle with oil, sprinkle spices, top with lemon. | رش بزيت الزيتون والبهارات، ضع الليمون فوقه.", "Roast 15-20 min until fish flakes easily. | اشوِه ١٥-٢٠ دقيقة حتى يتفتت السمك بسهولة.", "Serve over brown rice with roasted tomatoes and dill. | قدمه فوق الأرز البني مع الطماطم المشوية والشبت."], tips: "Roasting fish preserves more omega-3s than frying. Turmeric adds color and anti-inflammatory compounds.", tipsAr: "شوي السمك يحافظ على أوميغا ٣ أكثر من القلي. الكركم يضيف لوناً ومركبات مضادة للالتهابات." },
+    { id: 25, title: "Stuffed Bell Peppers Saudi Style", titleAr: "فلفل محشي على الطريقة السعودية", category: "lunch", categoryAr: "غداء", emoji: "🫑", time: "50 min", timeAr: "٥٠ دقيقة", calories: 340, protein: 22, carbs: 42, fat: 10, image: "", ingredients: ["4 large bell peppers | ٤ فلفل حلو كبير", "300g lean ground beef | ٣٠٠ غرام لحم مفروم هبر", "1 cup brown rice cooked | ١ كوب أرز بني مطبوخ", "1 onion diced | ١ بصلة مفرومة", "2 tomatoes diced | ٢ طماطم مفرومة", "2 tbsp olive oil | ٢ ملعقة كبيرة زيت زيتون", "1 tsp allspice | ١ ملعقة صغيرة بهارات", "1 tsp cinnamon | ١ ملعقة صغيرة قرفة", "Pine nuts | صنوبر"], instructions: ["Cut tops off peppers, remove seeds. | قطع أطراف الفلفل، أزل البذور.", "Saute beef and onion until browned. | قلي اللحم والبصل حتى يتحمر.", "Mix with rice, tomatoes, and spices. | امزج مع الأرز والطماطم والبهارات.", "Stuff peppers with mixture, place in baking dish. | احشُ الفلفل بالخليط، ضعه في صينية الخبز.", "Add 1/2 cup water to dish, cover with foil. | أضف ١/٢ كوب ماء إلى الصينية، غطِّها بورق الألمنيوم.", "Bake at 180C for 35 min. | اخبز على ١٨٠ درجة مئوية لمدة ٣٥ دقيقة.", "Top with toasted pine nuts. | زين بالصنوبر المحمص."], tips: "Bell peppers are vitamin C powerhouses. Baking them softens the cell walls making nutrients more available.", tipsAr: "الفلفل الحلو منبع فيتامين سي. خبزه يلين الجدران الخلوية مما يجعل العناصر الغذائية أكثر توفراً." },
+
+        <div class="nutrition-card"><div class="nutrition-value">${r.carbs}g</div><div class="nutrition-label">${isArabic ? 'كربوهيدرات' : 'Carbs'}</div></div>
+        <div class="nutrition-card"><div class="nutrition-value">${r.fat}g</div><div class="nutrition-label">${isArabic ? 'دهون' : 'Fat'}</div></div>
+    `;
+    document.getElementById('modalIngredients').innerHTML = r.ingredients.map(i => {
+        const parts = i.split(' | ');
+        return `<li>${isArabic ? parts[1] || parts[0] : parts[0]}</li>`;
+    }).join('');
+    document.getElementById('modalInstructions').innerHTML = r.instructions.map(i => {
+        const parts = i.split(' | ');
+        return `<li>${isArabic ? parts[1] || parts[0] : parts[0]}</li>`;
+    }).join('');
+    document.getElementById('modalTips').textContent = isArabic ? r.tipsAr : r.tips;
+    document.getElementById('modalTipsAr').textContent = isArabic ? r.tips : r.tipsAr;
+    document.getElementById('recipeModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+    if (!e || e.target === document.getElementById('recipeModal')) {
+        document.getElementById('recipeModal').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+}
+
+function renderMealPlan() {
+    const container = document.getElementById('mealPlanContainer');
+    container.innerHTML = mealPlan.map((day, idx) => `
+        <div class="day-card">
+            <div class="day-header" onclick="toggleDay(${idx})">
+                <span>${isArabic ? day.dayAr : day.day}</span>
+                <span>🔽</span>
+            </div>
+            <div class="day-content" id="day-${idx}">
+                <div class="meal-slot">
+                    <h4>☀️ ${isArabic ? 'إفطار' : 'Breakfast'}</h4>
+                    <div class="meal-name">${isArabic ? day.breakfast.nameAr : day.breakfast.name}</div>
+                    <div class="meal-cal">${day.breakfast.cal} kcal</div>
+                </div>
+                <div class="meal-slot">
+                    <h4>🌞 ${isArabic ? 'غداء' : 'Lunch'}</h4>
+                    <div class="meal-name">${isArabic ? day.lunch.nameAr : day.lunch.name}</div>
+                    <div class="meal-cal">${day.lunch.cal} kcal</div>
+                </div>
+                <div class="meal-slot">
+                    <h4>🌙 ${isArabic ? 'عشاء' : 'Dinner'}</h4>
+                    <div class="meal-name">${isArabic ? day.dinner.nameAr : day.dinner.name}</div>
+                    <div class="meal-cal">${day.dinner.cal} kcal</div>
+                </div>
+                <div class="meal-slot">
+                    <h4>🍎 ${isArabic ? 'وجبة خفيفة' : 'Snack'}</h4>
+                    <div class="meal-name">${isArabic ? day.snack.nameAr : day.snack.name}</div>
+                    <div class="meal-cal">${day.snack.cal} kcal</div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function toggleDay(idx) {
+    const content = document.getElementById(`day-${idx}`);
+    content.style.display = content.style.display === 'none' ? 'grid' : 'none';
+}
+
+function renderPantry() {
+    const grid = document.getElementById('pantryGrid');
+    grid.innerHTML = pantryData.map((cat, catIdx) => `
+        <div class="pantry-category">
+            <h3>${cat.icon} ${isArabic ? cat.categoryAr : cat.category}</h3>
+            <ul class="checklist">
+                ${cat.items.map((item, itemIdx) => {
+                    const parts = item.split(' | ');
+                    return `
+                    <li onclick="toggleCheck(this)" id="check-${catIdx}-${itemIdx}">
+                        <div class="checkbox">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </div>
+                        <span class="check-text">${isArabic ? parts[1] || parts[0] : parts[0]}</span>
+                    </li>
+                    `;
+                }).join('')}
+            </ul>
+        </div>
+    `).join('');
+}
+
+function toggleCheck(el) {
+    el.classList.toggle('checked');
+}
+
+function calculateCalories() {
+    const p = parseFloat(document.getElementById('proteinInput').value) || 0;
+    const c = parseFloat(document.getElementById('carbsInput').value) || 0;
+    const f = parseFloat(document.getElementById('fatInput').value) || 0;
+    const total = Math.round((p * 4) + (c * 4) + (f * 9));
+    document.getElementById('resultValue').textContent = total;
+    document.getElementById('resultBox').classList.add('active');
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+});
+
+renderRecipes();
+</script>
+
+    <footer style="background:linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);color:white;padding:2rem 1rem;text-align:center;margin-top:3rem;">
+        <div style="max-width:800px;margin:0 auto;">
+            <div style="display:flex;align-items:center;justify-content:center;gap:1rem;margin-bottom:1rem;flex-wrap:wrap;">
+                <img src="/mnt/agents/upload/Gemini_Generated_Image_6tds7i6tds7i6tds.png" alt="Diet Pocket" style="width:50px;height:50px;object-fit:contain;border-radius:8px;background:white;padding:3px;">
+                <div>
+                    <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;">Diet Pocket</div>
+                    <div style="font-family:var(--arabic-font);font-size:1.1rem;opacity:0.9;">دايت بوكت</div>
+                </div>
+            </div>
+            <p style="font-size:0.9rem;opacity:0.9;margin-bottom:0.5rem;">
+                © 2026 Diet Pocket. All Rights Reserved. | جميع الحقوق محفوظة
+            </p>
+            <p style="font-size:0.8rem;opacity:0.7;">
+                Saudi Family Healthy Recipe Book — 50 Traditional & Modern Recipes<br>
+                <span class="arabic" style="font-family:var(--arabic-font);">كتاب الطبخ السعودي الصحي للعائلة — ٥٠ وصفة تقليدية وعصرية</span>
+            </p>
+            <div style="margin-top:1rem;display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;">
+                <span style="background:rgba(255,255,255,0.15);padding:0.3rem 0.8rem;border-radius:15px;font-size:0.8rem;">📧 contact@dietpocket.com</span>
+                <span style="background:rgba(255,255,255,0.15);padding:0.3rem 0.8rem;border-radius:15px;font-size:0.8rem;">🌐 www.dietpocket.com</span>
+                <span style="background:rgba(255,255,255,0.15);padding:0.3rem 0.8rem;border-radius:15px;font-size:0.8rem;">📱 @DietPocket</span>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
